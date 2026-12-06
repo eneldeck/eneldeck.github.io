@@ -424,8 +424,8 @@ main{overflow-x:clip}
 }
 /* ---------- Portada muro de flyers y conexiones ---------- */
 .wall{margin-inline:calc(50% - 50vw);overflow:hidden;display:grid;gap:14px;padding-block:var(--wall-pad)}
-.lane{display:flex;gap:14px;width:max-content;animation:scrollx 95s linear infinite}
-.lane.rev{animation-direction:reverse;animation-duration:80s}
+.lane{display:flex;gap:14px;width:max-content;animation:scrollx 150s linear infinite}
+.lane.rev{animation-direction:reverse;animation-duration:130s}
 .wall:hover .lane,.wall:focus-within .lane{animation-play-state:paused}
 .tile{flex:none;display:block;height:clamp(170px,20vw,260px);aspect-ratio:5/7;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s,filter .3s}
 .tile svg{width:100%;height:100%;display:block}
@@ -439,7 +439,7 @@ main{overflow-x:clip}
 }
 /* ---------- portada por perfiles, cartas errantes ---------- */
 .pmarq{overflow:hidden;margin-inline:calc(50% - 50vw);padding-block:26px 40px}
-.plane{display:flex;gap:18px;width:max-content;animation:scrollx 70s linear infinite;align-items:flex-start}
+.plane{display:flex;gap:18px;width:max-content;animation:scrollx 115s linear infinite;align-items:flex-start}
 .pmarq:hover .plane,.pmarq:focus-within .plane{animation-play-state:paused}
 .plane .pcard{flex:none;width:clamp(210px,19vw,265px);rotate:var(--r,0deg);margin-top:var(--off,0px)}
 .plane .pcard:hover{rotate:0deg}
@@ -486,7 +486,7 @@ main{overflow-x:clip}
   .shead:not(:has(p)) .btn{margin:var(--cap) 0 0}
 }
 .hs-e{padding-bottom:0}
-.wrap:has(>.hs-e)+.mband{margin-top:var(--sec-gap)}
+.wrap:has(>.hs-e)+.mband:not(.pin){margin-top:var(--sec-gap)}
 /* Perfiles: las tarjetas giradas llevan 6 px de holgura arriba y abajo, que se descuentan del espacio */
 .hs .pmarq{padding-block:6px 12px}
 .hs-pf .pmarq{padding-block:6px calc(var(--sec-gap) + 6px)}
@@ -812,12 +812,29 @@ h3{font-weight:600;letter-spacing:var(--ls-2)}
 .mnums li::before{content:counter(m);display:grid;place-items:center;width:var(--num);height:var(--num);border-radius:50%;background:var(--lima);color:var(--morado);border:var(--bw) solid var(--bosque);font:800 var(--fs-lg) var(--f-title)}
 .mnums h3{font-size:var(--fs-h3);margin:2px 0 6px;color:var(--lima)}
 .mnums p{margin:0}
-/* cajas que suben al entrar (las mueve riseInit con el scroll; sin JS o con movimiento reducido quedan quietas) */
-.mnums.rise li{will-change:transform}
-@media (min-width:900px){
-  .mband.pin{overflow:clip;min-height:calc(var(--pin-h,0px) + 2*var(--band-gap) + var(--pin-extra,85vh))}
-  .mband.pin .mgrid{position:sticky;top:var(--pin-top,110px)}
-}
+/* Inicio a pantalla completa (las mueve stageInit con el scroll; sin JS o con movimiento reducido no se fijan ni se animan).
+   Fijada, cada sección mide una pantalla bajo el menú más el tramo de scroll en que revela sus piezas; el encabezado queda arriba
+   y el resto se centra en el espacio que sobra, o lo llena (st-fill: tarjetas, flyers, red). */
+.stage{--st-h:calc(100svh - var(--hdr,66px));--st-pad:clamp(16px,3svh,40px)}
+.st-on [data-step]{will-change:translate,opacity}
+/* filas que se deslizan: entran por el lado, suaves y completas (la clase st-in la pone stageInit al llegar a la sección) */
+.st-on [data-step="x"]{transition:translate 2.2s cubic-bezier(.16,1,.3,1),opacity 1.6s ease}
+.st-on [data-step="x"]:not(.st-in){translate:22vw 0;opacity:0;pointer-events:none}
+.st-on .rev[data-step="x"]:not(.st-in){translate:-22vw 0}
+.net .goo{fill:var(--ink)}
+.stage.pin{min-height:calc(var(--st-h) + var(--st-extra,0px));margin-block:0;padding-block:0;overflow:clip}
+.stage.pin .stage-in{position:sticky;top:var(--hdr,66px);height:var(--st-h);box-sizing:border-box;display:flex;flex-direction:column;padding-block:var(--st-pad)}
+.stage.pin .stage-in>.wrap{width:100%;box-sizing:border-box}
+.stage.pin .st-col{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.stage.pin .st-body{margin-block:auto}
+.stage.pin .st-fill{flex:1 1 0;min-height:0;margin-block:0}
+.stage.pin .shead{margin-top:0}
+.stage.pin .pmarq{padding-block:0;display:grid;align-content:center;overflow:clip visible}
+.stage.pin .plane .pcard{width:var(--pc-w,clamp(210px,19vw,265px))}
+.stage.pin .wall{margin-block:0;padding-block:0;align-content:center;overflow:clip visible}
+.stage.pin .tile{height:var(--tile-h,clamp(170px,20vw,260px))}
+.stage.pin .net-wrap.one{padding:0}
+.stage.pin .net-wrap.one .net{height:100%;min-height:0}
 .mband.sumb .steps li{background:var(--lima);color:var(--bosque);border-color:var(--bosque)}
 .mband.sumb .steps li h3,.mband.sumb .steps li p{color:var(--bosque)}
 .mband.sumb .steps li::before{background:var(--morado)}
@@ -828,18 +845,6 @@ h3{font-weight:600;letter-spacing:var(--ls-2)}
 .mband.sumb .steps li::before{grid-column:1;grid-row:1}
 .mband.sumb .steps li h3{grid-column:2;grid-row:1;margin:0}
 .mband.sumb .steps li p{grid-column:1/-1}
-/* Súmate: los pasos entran en secuencia, cada número se enciende y un puente une cada caja con la siguiente */
-.steps.rise li{will-change:transform}
-/* Encuentro (inicio): al pasar el cursor las dos cajas se elevan sin inclinarse y dejan una base sólida */
-.enc>.panel,.enc>.enc-tz{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s cubic-bezier(.2,.8,.2,1)}
-@media (hover:hover) and (pointer:fine){
-  .enc>.panel:hover{transform:translateY(-6px);box-shadow:var(--g-hl),var(--sh-lift)}
-  .enc>.enc-tz:hover,.enc>.enc-tz:focus-visible{transform:translateY(-6px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lima) 38%,transparent),var(--sh-lift)}
-}
-@media (prefers-reduced-motion:reduce){
-  .enc>.panel,.enc>.enc-tz{transition:none}
-  .enc>.panel:hover,.enc>.enc-tz:hover{transform:none}
-}
 /* Encuentro */
 .enc{display:grid;gap:clamp(20px,3vw,40px);align-items:stretch}
 @media (min-width:900px){
@@ -1688,14 +1693,10 @@ html.cur22on :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):
 .enc-tz{--ca:var(--morado);--cb:var(--verde-agua);display:grid;gap:var(--stack);align-content:center;justify-items:start;position:relative;overflow:hidden;padding:clamp(20px,3vw,40px);border-radius:var(--r-xl);color:var(--ink);text-decoration:none;background:radial-gradient(60% 80% at 15% 25%,color-mix(in srgb,var(--ca) 48%,transparent),transparent 70%),radial-gradient(60% 80% at 90% 75%,color-mix(in srgb,var(--cb) 48%,transparent),transparent 70%),var(--glass)}
 .enc-tz{--dh:clamp(110px,14vw,150px);border:var(--bw) solid var(--line)}
 .tz-discs{position:relative;display:block;width:min(100%,calc(var(--dh)*1.68));height:var(--dh);margin-bottom:6px}
-.tz-d{position:absolute;top:0;height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:var(--bw) solid var(--ink);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.tz-d{position:absolute;top:0;height:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:var(--bw) solid var(--ink)}
 .tz-d svg{display:block;width:100%;height:100%}
 .tz-d.a{left:0;z-index:2;opacity:.94}
 .tz-d.b{left:calc(var(--dh) * .68);z-index:1;opacity:.94}
-@media (hover:hover){
-  .enc-tz:hover .tz-d.a{transform:translateX(-8px)}
-  .enc-tz:hover .tz-d.b{transform:translateX(8px)}
-}
 .tz-t{font:600 var(--fs-h3)/1.1 var(--f-title);letter-spacing:var(--ls-2)}
 /* círculos a la izquierda, texto y botón a la derecha (cuando la tarjeta tiene ancho suficiente) */
 @media (min-width:600px) and (max-width:899px),(min-width:1260px){
@@ -2785,7 +2786,7 @@ function wallHTML(){
   EXTRA_FLYERS.forEach(x=>it.push({d:{name:"",city:"",pal:x.pal,style:x.style,ev:x},e:x,id:null}));
   const sh=shuffle(it),h=Math.ceil(sh.length/2),lanes=[sh.slice(0,h),sh.slice(h)];
   const tile=(t,dup)=>{const inner=t.img?`<img src="${t.img}" alt="" width="${t.iw}" height="${t.ih}" decoding="async">`:art(t.d,"flyer",{...t.e,h:560});const at=`class="tile" data-pal="${t.d.pal}"${dup?' aria-hidden="true" tabindex="-1"':` aria-label="Flyer: ${esc(t.e.t)}"`}`;return t.id?`<a ${at} href="#perfil-${t.id}">${inner}</a>`:`<span ${at}>${inner}</span>`};
-  return `<div class="wall" aria-label="Flyers, algunos de ejemplo. Pasa el cursor para pausar">${lanes.map((l,n)=>`<div class="lane${n?"":" rev"}">${[0,1].map(k=>l.map(t=>tile(t,k)).join("")).join("")}</div>`).join("")}</div>`;
+  return `<div class="wall st-body st-fill" aria-label="Flyers, algunos de ejemplo. Pasa el cursor para pausar">${lanes.map((l,n)=>`<div class="lane${n?"":" rev"}" data-step="x">${[0,1].map(k=>l.map(t=>tile(t,k)).join("")).join("")}</div>`).join("")}</div>`;
 }
 const mpat=(cls,seed)=>`<div class="mp ${cls}" aria-hidden="true"><svg viewBox="0 0 640 430" preserveAspectRatio="${cls==="br"?"xMaxYMax":"xMinYMin"} slice">${mezcla(10,7,{S:62,x0:cls==="br"?30:20,y0:30,seed,fill:"none",line:"#FCFDF6",p:.8,mix:1,link:.7})}</svg></div>`;
 /* Tipografía: las palabras de hasta 3 letras y las cifras se pegan a la palabra siguiente (espacio duro),
@@ -2794,31 +2795,95 @@ function tidy(root){
   const sel=".hero3 .lead,.shead p,.mgrid h2,.mnums h3,.mnums p,.one-letter .txt h3,.one-letter .txt p,.enc .txt h3,.enc .txt p,.tz-t,.tz-p,.steps h3,.steps p",rx=/(?<=^|[\s(«“])([A-Za-zÁÉÍÓÚÜáéíóúüñÑ]{1,3}|\d+) +(?=\S)/g;
   root.querySelectorAll(sel).forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const v=n.nodeValue.replace(rx,"$1 ");if(v!==n.nodeValue)n.nodeValue=v}})
 }
-/* Las cajas de «Un espacio curado…» aparecen después del texto: suben desde abajo con una leve inclinación y se enderezan a medida que se baja.
-   En escritorio la sección queda fija en pantalla mientras suben (así se alcanza a leer la frase); en móvil suben sin fijarse, en un tramo más largo.
-   El avance sale del scroll, no del tiempo: sigue al dedo o a la rueda en ambos sentidos. */
-function riseInit(q=".mnums",o={}){
-  const ol=$(q);if(!ol||reduce())return;
-  const band=ol.closest(".mband"),grid=ol.parentElement,items=[...ol.children],mq=matchMedia("(min-width:900px)");
-  const clamp=v=>Math.max(0,Math.min(1,v)),ease=q=>q*q*(3-2*q);let raf=0,pinned=false,pinTop=0,pad=0;
-  ol.classList.add("rise");
-  const setPin=()=>{const vh=innerHeight,gh=grid.offsetHeight;pinned=o.pin!==false&&mq.matches&&gh<=vh-120;band.classList.toggle("pin",pinned);
-    if(pinned){pinTop=Math.max(84,Math.round(66+(vh-66-gh)/2));band.style.setProperty("--pin-top",pinTop+"px");band.style.setProperty("--pin-extra",Math.round(vh*1.15)+"px");band.style.setProperty("--pin-h",gh+"px");pad=parseFloat(getComputedStyle(band).paddingTop)}};
+/* Inicio a pantalla completa. Cada sección (.stage) ocupa la pantalla bajo el menú y se queda fija mientras sus piezas
+   ([data-step]) suben una por una con una leve inclinación y se enderezan; cuando aparece la última, se suelta.
+   Es la mecánica de «Un espacio curado…», común para todas las secciones del inicio.
+   - Se fija solo si su contenido cabe en la pantalla. En las que se adaptan al alto, o.fill dice cuánto necesita como mínimo la pieza central.
+     Si no cabe, se desplaza normal y cada pieza sube al entrar.
+   - El avance sale del scroll, no del tiempo: sigue a la rueda o al dedo en ambos sentidos.
+   - Cada pieza entra según su data-step: vacío, sube desde abajo inclinada y se endereza; "x", las filas que se deslizan: al llegar a la sección
+     entran por el lado completas y con tiempo propio en cuanto la sección llega a media pantalla (no siguen al scroll, así nunca quedan a medias), las «rev» por la izquierda,
+     una tras otra; vuelven a esconderse solo si se sube por encima de la sección; "drive", la anima la propia sección con o.drive(sec,avance) (la red).
+     Usa las propiedades translate y rotate, que se suman a las animaciones propias de cada pieza (filas que se deslizan, carta que flota).
+   - o.len alarga el tramo de scroll de una sección (en piezas) cuando su animación lo necesita.
+   - Sin JS o con movimiento reducido no se fija ni se anima nada. Si el foco del teclado entra en la sección, se muestra completa. */
+function stageInit(sec,o={}){
+  if(!sec||reduce())return;
+  const inn=$(".stage-in",sec),body=$(".st-body",sec),steps=$$("[data-step]",sec),n=steps.length;
+  const clamp=v=>Math.max(0,Math.min(1,v)),ease=q=>q*q*(3-2*q),W=n>1?.62:1,G=n>1?(1-W)/(n-1):0;
+  const docTop=el=>{let t=0;for(;el;el=el.offsetParent)t+=el.offsetTop;return t};
+  let raf=0,pinned=false,forced=false,hdr=66,E=0,rows=[],xin=false;
+  const xs=steps.filter(el=>el.dataset.step==="x"),setX=v=>{if(v===xin)return;xin=v;xs.forEach((el,i)=>{el.style.transitionDelay=v?(i*.45)+"s":"0s";el.classList.toggle("st-in",v)})};
+  sec.classList.add("st-on");
+  const setPin=()=>{
+    const vh=innerHeight;hdr=$(".top")?.offsetHeight||66;document.documentElement.style.setProperty("--hdr",hdr+"px");
+    steps.forEach(el=>{el.style.translate=el.style.rotate=el.style.opacity=el.style.pointerEvents="";el._ty=0;el._on=false});
+    sec.classList.remove("pin");o.reset&&o.reset(sec);o.drive&&o.drive(sec,1);
+    const room=vh-hdr-2*Math.min(40,Math.max(16,vh*.03));
+    const need=typeof o.fill=="function"?o.fill(sec):o.fill,fits=o.pinMin&&innerWidth<o.pinMin?false:need!=null?room-(inn.offsetHeight-body.offsetHeight)>=need:inn.offsetHeight<=room;
+    pinned=fits;sec.classList.toggle("pin",pinned);
+    if(pinned){E=Math.round(vh*(.3+.3*(o.len||n)));sec.style.setProperty("--st-extra",E+"px");o.size&&o.size(sec)}
+    /* sin fijarse, las piezas que quedan lado a lado entran en cascada */
+    let prev=null,k=0;rows=steps.map(el=>{const t=docTop(el);k=prev!==null&&Math.abs(t-prev)<4?k+1:0;prev=t;return k})};
   const paint=()=>{raf=0;
-    if(!ol.isConnected){removeEventListener("scroll",req);removeEventListener("resize",onResize);return}
-    const vh=innerHeight,br=band.getBoundingClientRect(),top=ol.getBoundingClientRect().top;
-    /* escritorio: tramo de scroll con la sección fija (tres cuartos de pantalla); las cajas parten tras un respiro para leer y terminan antes de soltarse */
-    /* sin escritorio fijo, el tramo no puede ser más largo que lo que queda por bajar (si la sección está al final de la página, igual terminan de enderezarse) */
-    const st=o.start??.25,ref=o.own?top:br.top,room=Math.max(120,Math.min(vh*(o.span??1),vh*st-(ref+scrollY)+document.documentElement.scrollHeight-vh));
-    const P=pinned?clamp((pinTop-(br.top+pad)-vh*.15)/(vh*.9)):clamp((vh*st-ref)/room);
-    items.forEach((li,i)=>{
-      const q=ease(clamp((P-i*.14)/.62)),k=1-q,hide=Math.min(380,Math.max(0,vh-(top+li.offsetTop-ol.offsetTop)+40));
-      li.style.opacity=k<.002?"":clamp(q*2.5).toFixed(2);
-      li.style.transform=k<.002?"":`translateY(${(k*hide).toFixed(1)}px) rotate(${(k*(i%2?-3.5:3.5)).toFixed(2)}deg)`})};
+    if(!sec.isConnected){removeEventListener("scroll",req);removeEventListener("resize",onResize);return}
+    const vh=innerHeight,br=sec.getBoundingClientRect();
+    if(forced&&(br.bottom<0||br.top>vh))forced=false;
+    const P=pinned?clamp((hdr-br.top-vh*.1)/Math.max(1,E-vh*.25)):0,maxY=document.documentElement.scrollHeight-vh;
+    steps.forEach((el,i)=>{
+      let q=1;
+      if(!forced){
+        if(pinned)q=ease(clamp((P-i*G)/W));
+        else{const a=docTop(el)-vh*.95,span=Math.max(60,Math.min(vh*.45,maxY-a)),d=rows[i]*.14;q=ease(clamp(((scrollY-a)/span-d)/(1-d)))}
+      }
+      const k=1-q,mode=el.dataset.step;
+      if(mode==="x"){if(q>.06||br.top<vh*.5)setX(true);else if(br.top>vh*.9)setX(false);return}
+      if(mode==="drive"){o.drive(sec,q);el.style.pointerEvents=q<.98?"none":"";return}
+      if(k<.002){if(el._on){el.style.translate=el.style.rotate=el.style.opacity=el.style.pointerEvents="";el._ty=0;el._on=false}return}
+      const top=el.getBoundingClientRect().top-(el._ty||0),hide=Math.min(380,Math.max(0,vh-top+40)),deg=3.5*Math.min(1,420/Math.max(1,el.offsetWidth))*(i%2?-1:1);
+      el._on=true;el._ty=k*hide;el.style.translate=`0 ${el._ty.toFixed(1)}px`;el.style.rotate=`${(k*deg).toFixed(2)}deg`;
+      el.style.opacity=clamp(q*2.5).toFixed(2);el.style.pointerEvents=q<.5?"none":""})};
   const req=()=>{if(!raf)raf=requestAnimationFrame(paint)},onResize=()=>{setPin();req()};
+  sec.addEventListener("focusin",()=>{if(!forced){forced=true;req()}});
   addEventListener("scroll",req,{passive:true});addEventListener("resize",onResize);
   setPin();paint();if(document.fonts)document.fonts.ready.then(onResize)
 }
+/* Red de referentes en el inicio: todas las DJs parten juntas en un solo círculo que se divide con fluidez de metaball
+   (círculos con desenfoque y umbral: se estiran y se cortan al separarse) hasta su lugar; después se dibujan las líneas.
+   La mueve stageInit con el scroll (avance q de 0 a 1); en q=1 la red queda exactamente como la dibuja netInit. */
+function netReveal22(sec,q){
+  const svg=$("#net svg",sec);if(!svg)return;
+  const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>v*v*(3-2*v);let R=svg._rv;
+  if(!R){
+    if(q>=1)return;
+    const nodes=$$(".n",svg),gA=$(".gA",svg),rings=$$(".gA .rg",svg),lines=$$(".gA .e",svg),ns="http://www.w3.org/2000/svg";
+    nodes.forEach(n=>n.getAnimations().forEach(a=>a.cancel()));gA.getAnimations().forEach(a=>a.cancel());
+    const P=rings.map(r=>[+r.getAttribute("cx"),+r.getAttribute("cy")]),C=[P.reduce((s,p)=>s+p[0],0)/P.length,P.reduce((s,p)=>s+p[1],0)/P.length];
+    const defs=document.createElementNS(ns,"defs");defs.innerHTML=`<filter id="goo22" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -11"/></filter>`;
+    const goo=document.createElementNS(ns,"g");goo.setAttribute("class","goo");goo.setAttribute("filter","url(#goo22)");goo.setAttribute("aria-hidden","true");
+    goo.innerHTML=rings.map(r=>`<circle r="${r.getAttribute("r")}"/>`).join("");
+    svg.prepend(defs);gA.before(goo);lines.forEach(l=>l.setAttribute("pathLength","1"));
+    R=svg._rv={nodes,rings,lines,goo,gc:[...goo.children],P,C};
+  }
+  const sep=ease(clamp(q/.6)),art=clamp((q-.2)/.4),draw=ease(clamp((q-.62)/.38)),done=q>=1,split=sep>=1;
+  R.P.forEach(([x,y],i)=>{const X=(R.C[0]+(x-R.C[0])*sep).toFixed(1),Y=(R.C[1]+(y-R.C[1])*sep).toFixed(1),n=R.nodes[i];
+    R.gc[i].setAttribute("cx",X);R.gc[i].setAttribute("cy",Y);
+    if(n){n.style.transition=done?"":"none";n.style.transform=`translate(${X}px,${Y}px)`;n.style.opacity=done?"":art.toFixed(2)}});
+  R.goo.style.display=split?"none":"";
+  R.rings.forEach(r=>r.style.opacity=split?"":"0");
+  R.lines.forEach(l=>{l.style.strokeDasharray=done?"":"1 1";l.style.strokeDashoffset=done?"":(1-draw).toFixed(3);l.style.opacity=done||draw>0?"":"0"});
+}
+/* Tamaños a pantalla completa: las piezas que llenan el alto crecen hasta ocuparlo */
+const fitCards22=sec=>{const pm=$(".pmarq",sec),c=$(".pcard",pm);if(!c)return;
+  for(let k=0;k<2;k++){const r=c.offsetHeight/c.offsetWidth;pm.style.setProperty("--pc-w",Math.round(Math.max(200,Math.min(420,innerWidth*.64,(pm.clientHeight-52-34)/r)))+"px")}};
+const fitWall22=sec=>{const w=$(".wall",sec);w.style.setProperty("--tile-h",Math.floor(Math.max(140,Math.min(420,(w.clientHeight-14)/2)))+"px")};
+const sheetMin22=sec=>{const one=$(".one-letter",sec),sh=$(".one-sheet",one);return getComputedStyle(one).gridTemplateColumns.split(" ").length<2?one.offsetHeight:one.offsetHeight-sh.offsetHeight+260*sh.offsetHeight/sh.offsetWidth};
+const fitSheet22=sec=>{const one=$(".one-letter",sec),sh=$(".one-sheet",one),hd=$(".shead",sec),inn=$(".stage-in",sec);
+  if(getComputedStyle(one).gridTemplateColumns.split(" ").length<2)return;
+  const cs=getComputedStyle(one),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),r=sh.offsetHeight/sh.offsetWidth;
+  const room=inn.getBoundingClientRect().bottom-parseFloat(getComputedStyle(inn).paddingBottom)-hd.getBoundingClientRect().bottom-parseFloat(getComputedStyle(hd).marginBottom);
+  one.style.setProperty("--sheet-w",Math.round(Math.max(260,Math.min(440,(room-pad-28)/r)))+"px")};
+const unfit22=sec=>$$(".pmarq,.wall,.one-letter",sec).forEach(e=>{e.style.removeProperty("--pc-w");e.style.removeProperty("--tile-h");e.style.removeProperty("--sheet-w")});
 function vHome(){
   const pick=shuffle(DJS).slice(0,9),heroDJs=shuffle(DJS).slice(0,12),l=LETTERS[Math.floor(Math.random()*LETTERS.length)],ld=byId(l.from);
   const pm=pick.map((d,i)=>pcard(d).replace('<a class="pcard"',`<a class="pcard" style="--r:${i%2?2.5:-2.5}deg;--off:${i%3*26}px"`)).map(h=>h.replace(/style="--r:([^"]*)" (.*?)style="/,'$2style="--r:$1;'));
@@ -2832,30 +2897,35 @@ function vHome(){
     <div class="hflow" id="hflow" role="region" aria-roledescription="carrusel" aria-label="Perfiles destacados">${heroDJs.map((d,n)=>`<div class="hf-i" data-o="${n?3:0}"${n?' aria-hidden="true"':""}>${pcard(d)}</div>`).join("")}<div class="hf-ui"><button class="circ cr-b" type="button" data-hf="-1" aria-label="Perfil anterior">${nvChev}</button><button class="circ hf-p" type="button" id="hfP" aria-pressed="false" aria-label="Pausar el cambio automático"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><rect x="3" y="2" width="3.4" height="12" rx="1"/><rect x="9.6" y="2" width="3.4" height="12" rx="1"/></svg></button><button class="circ cr-b" type="button" data-hf="1" aria-label="Perfil siguiente">${nvChev}</button></div></div>
   </section></div>
   ${bandHTML(["Perfiles","Sets","Flyers","Presskits","Cartas","Red de referentes","Encuentro"].concat(["Perfiles","Sets","Flyers","Presskits","Cartas","Red de referentes","Encuentro"]),"edge")}
-  <section class="hs hs-pf" aria-labelledby="h-pf"><div class="wrap">${sh("h-pf","Perfiles","Conoce a las DJs que están abriendo camino. Los perfiles que se muestran cambian cada vez que entras.","#perfiles","Ver todos los perfiles")}</div>
-    <div class="pmarq" aria-label="Perfiles seleccionados. Pasa el cursor para pausar"><div class="plane">${lane(0)}${lane(1)}</div></div></section>
-  <section class="hs" aria-labelledby="h-g"><div class="wrap">${sh("h-g","Biblioteca","Sets, canciones, edits, presskits, entrevistas y flyers que comparten las propias DJs, para inspirarte.","#biblioteca","Explorar la biblioteca")}</div>${wallHTML()}</section>
-  <section class="mband" aria-labelledby="h-m">
-    <div class="wrap mgrid"><h2 id="h-m">Un espacio curado donde las mujeres DJs con trayectoria muestran su camino, para que quienes recién empiezan lo conozcan.</h2>
-    <ol class="mnums"><li><div><h3>Promueve el apoyo entre DJs</h3><p>Todas las DJs tienen la misma importancia y se conectan a través de quienes las inspiraron, en un espacio de apoyo entre pares.</p></div></li>
-    <li><div><h3>Facilita que las contraten</h3><p>Cada perfil reúne la información necesaria para que quien quiera contratar encuentre a una DJ.</p></div></li>
-    <li><div><h3>Permite elegir cómo mostrarse</h3><p>Cada DJ elige qué información y documentos incluye en su perfil, y puede modificarlos o retirarlos cuando quiera.</p></div></li></ol></div></section>
+  <section class="hs hs-pf stage" aria-labelledby="h-pf"><div class="stage-in"><div class="wrap">${sh("h-pf","Perfiles","Conoce a las DJs que están abriendo camino. Los perfiles que se muestran cambian cada vez que entras.","#perfiles","Ver todos los perfiles")}</div>
+    <div class="pmarq st-body st-fill" aria-label="Perfiles seleccionados. Pasa el cursor para pausar"><div class="plane" data-step="x">${lane(0)}${lane(1)}</div></div></div></section>
+  <section class="hs hs-g stage" aria-labelledby="h-g"><div class="stage-in"><div class="wrap">${sh("h-g","Biblioteca","Sets, canciones, edits, presskits, entrevistas y flyers que comparten las propias DJs, para inspirarte.","#biblioteca","Explorar la biblioteca")}</div>${wallHTML()}</div></section>
+  <section class="mband stage" aria-labelledby="h-m">
+    <div class="stage-in"><div class="wrap mgrid st-body"><h2 id="h-m">Un espacio curado donde las mujeres DJs con trayectoria muestran su camino, para que quienes recién empiezan lo conozcan.</h2>
+    <ol class="mnums"><li data-step><div><h3>Promueve el apoyo entre DJs</h3><p>Todas las DJs tienen la misma importancia y se conectan a través de quienes las inspiraron, en un espacio de apoyo entre pares.</p></div></li>
+    <li data-step><div><h3>Facilita que las contraten</h3><p>Cada perfil reúne la información necesaria para que quien quiera contratar encuentre a una DJ.</p></div></li>
+    <li data-step><div><h3>Permite elegir cómo mostrarse</h3><p>Cada DJ elige qué información y documentos incluye en su perfil, y puede modificarlos o retirarlos cuando quiera.</p></div></li></ol></div></div></section>
   <div class="wrap">
-  <section class="hs hs-c" aria-labelledby="h-c">${sh("h-c","Cartas","","#archivo","Explorar las cartas")}
-    <div class="one-letter"><button type="button" class="one-sheet" data-letter="${l.id}" data-pal="${ld.pal}" aria-label="Abrir la carta «${esc(l.title)}»">${sheetHTML(l,true)}</button>
-    <div class="txt"><h3>Lo que una DJ le quiere comunicar a sus colegas.</h3><p class="lead2">El archivo reúne cartas escritas a mano por DJs, para otras DJs. Explora consejos que nacen de la experiencia propia para apoyar, inspirar y cuidarse en el camino.</p><div class="cta"><button class="btn btn-solid" type="button" data-letter="${l.id}">Leer esta carta</button></div><p class="note">Esta es de <a href="#perfil-${ld.id}" style="font-weight:600">${esc(ld.name)}</a>. Cambia cada vez que entras.</p></div></div></section>
-  <section class="hs" aria-labelledby="h-r">${sh("h-r","Red de referentes","Quién inspira a quién. Pasa el cursor o toca a una DJ para ver sus conexiones y conocer a sus referentes y a quienes ha inspirado.","#red","Explorar la red")}
-    <div class="net-wrap one"><div class="net" id="net"></div></div></section>
-  <section class="hs hs-e" aria-labelledby="h-e">${sh("h-e","Encuentro","Cada trimestre EN EL DECK organiza un encuentro presencial para formar comunidad, compartir y aprender unas de otras.","#encuentro","Más información")}
-    <div class="enc"><div class="panel txt"><div class="ic">${bi("encuentro",56)}<h3>Conocerse en persona</h3></div><p>Mujeres DJs de distintas generaciones se reúnen para escucharse, conversar y mezclar caminos entre pares.</p><ul class="enc-list"><li>Conversatorios</li><li>Talleres</li><li>DJ sets</li><li class="more">Y más</li></ul><p class="enc-date"><span class="k">Próxima fecha</span><strong>Por definir</strong></p></div>
-    ${encTeaser()}</div></section>
+  <section class="hs hs-c stage" aria-labelledby="h-c"><div class="stage-in">${sh("h-c","Cartas","","#archivo","Explorar las cartas")}
+    <div class="one-letter st-body"><button type="button" class="one-sheet" data-step data-letter="${l.id}" data-pal="${ld.pal}" aria-label="Abrir la carta «${esc(l.title)}»">${sheetHTML(l,true)}</button>
+    <div class="txt"><h3>Lo que una DJ le quiere comunicar a sus colegas.</h3><p class="lead2">El archivo reúne cartas escritas a mano por DJs, para otras DJs. Explora consejos que nacen de la experiencia propia para apoyar, inspirar y cuidarse en el camino.</p><div class="cta"><button class="btn btn-solid" type="button" data-letter="${l.id}">Leer esta carta</button></div><p class="note">Esta es de <a href="#perfil-${ld.id}" style="font-weight:600">${esc(ld.name)}</a>. Cambia cada vez que entras.</p></div></div></div></section>
+  <section class="hs hs-r stage" aria-labelledby="h-r"><div class="stage-in">${sh("h-r","Red de referentes","Quién inspira a quién. Pasa el cursor o toca a una DJ para ver sus conexiones y conocer a sus referentes y a quienes ha inspirado.","#red","Explorar la red")}
+    <div class="net-wrap one st-body st-fill" data-step="drive"><div class="net" id="net"></div></div></div></section>
+  <section class="hs hs-e stage" aria-labelledby="h-e"><div class="stage-in">${sh("h-e","Encuentro","Cada trimestre EN EL DECK organiza un encuentro presencial para formar comunidad, compartir y aprender unas de otras.","#encuentro","Más información")}
+    <div class="enc st-body"><div class="panel txt" data-step><div class="ic">${bi("encuentro",56)}<h3>Conocerse en persona</h3></div><p>Mujeres DJs de distintas generaciones se reúnen para escucharse, conversar y mezclar caminos entre pares.</p><ul class="enc-list"><li>Conversatorios</li><li>Talleres</li><li>DJ sets</li><li class="more">Y más</li></ul><p class="enc-date"><span class="k">Próxima fecha</span><strong>Por definir</strong></p></div>
+    ${encTeaser()}</div></div></section>
   </div>
-  <section class="mband sumb" aria-labelledby="h-s">
-    <div class="wrap">${sh("h-s","Súmate","Tu trayectoria inspira. Tú eliges cómo mostrarte.","#crear","Crear mi perfil")}
-    <ol class="steps"><li><h3>Crea tu perfil</h3><p>Cuenta quién eres, qué música tocas y comparte registros de tu trayectoria para que más personas te conozcan.</p></li><li><h3>Se revisa</h3><p>Una persona del proyecto revisa tu perfil de acuerdo a los <a href="#criterios">criterios de inclusión</a> y te escribe para confirmar su publicación o si hay algo que conversar.</p></li><li><h3>Se publica</h3><p>Tu perfil aparece en la galería junto a otras referentes. Desde «Mi perfil» puedes editarlo o retirar lo que quieras, cuando quieras.</p></li></ol></div></section>`;
+  <section class="mband sumb stage" aria-labelledby="h-s">
+    <div class="stage-in"><div class="wrap st-col">${sh("h-s","Súmate","Tu trayectoria inspira. Tú eliges cómo mostrarte.","#crear","Crear mi perfil")}
+    <ol class="steps st-body"><li data-step><h3>Crea tu perfil</h3><p>Cuenta quién eres, qué música tocas y comparte registros de tu trayectoria para que más personas te conozcan.</p></li><li data-step><h3>Se revisa</h3><p>Una persona del proyecto revisa tu perfil de acuerdo a los <a href="#criterios">criterios de inclusión</a> y te escribe para confirmar su publicación o si hay algo que conversar.</p></li><li data-step><h3>Se publica</h3><p>Tu perfil aparece en la galería junto a otras referentes. Desde «Mi perfil» puedes editarlo o retirar lo que quieras, cuando quieras.</p></li></ol></div></div></section>`;
   tidy(app);
-  riseInit();
-  riseInit(".mband.sumb .steps",{pin:false,own:true,start:.97,span:.65});
+  stageInit($(".hs-pf"),{fill:300,size:fitCards22,reset:unfit22});
+  stageInit($(".hs-g"),{fill:320,len:1,size:fitWall22,reset:unfit22});
+  stageInit($(".mband.stage:not(.sumb)"));
+  stageInit($(".hs-c"),{fill:sheetMin22,size:fitSheet22,reset:unfit22});
+  stageInit($(".hs-r"),{fill:340,pinMin:760,len:3,drive:netReveal22});
+  stageInit($(".hs-e"));
+  stageInit($(".mband.sumb"));
   netInit(true);
   heroFlow();
 }
@@ -3886,7 +3956,7 @@ function encWire(pr){
 /* Vista previa en el inicio */
 function encTeaser(){
   const pr=encPick(),d=(x,c)=>`<span class="tz-d ${c}">${art(x,"sq")}</span>`;
-  return `<a class="enc-tz glass" href="#encuentro" style="--ca:${cardBg(pr.a)};--cb:${cardBg(pr.b)}"><span class="tz-discs" aria-hidden="true">${d(pr.a,"a")}${d(pr.b,"b")}</span><span class="tz-t">Mezcla dos caminos</span><span class="tz-p">${esc(pr.a.name)} lleva ${encYrs(pr.a).replace(" mezclando","")} y ${esc(pr.b.name)} empezó en ${pr.b.since}. Mueve el crossfader y descubre qué las une.</span><span class="btn btn-solid btn-sm" aria-hidden="true">Probar el crossfader</span></a>`;
+  return `<a class="enc-tz glass" data-step href="#encuentro" style="--ca:${cardBg(pr.a)};--cb:${cardBg(pr.b)}"><span class="tz-discs" aria-hidden="true">${d(pr.a,"a")}${d(pr.b,"b")}</span><span class="tz-t">Mezcla dos caminos</span><span class="tz-p">${esc(pr.a.name)} lleva ${encYrs(pr.a).replace(" mezclando","")} y ${esc(pr.b.name)} empezó en ${pr.b.since}. Mueve el crossfader y descubre qué las une.</span><span class="btn btn-solid btn-sm" aria-hidden="true">Probar el crossfader</span></a>`;
 }
 
 /* ---------- Mapa de Chile por regiones (límites: © colaboradores de OpenStreetMap, vía maxfindel/chile-map-geojson, CC0) ---------- */
