@@ -1,0 +1,11 @@
+# Solo se publican el sitio, sus registros y este repositorio.
+# Todo lo demás queda fuera.
+/*
+!/index.html
+!/registros/
+!/README.md
+!/.gitignore
+
+# Archivos de sistema dentro de registros/
+.DS_Store
+*.zip
