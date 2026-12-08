@@ -1560,7 +1560,7 @@ html.cur22on :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):
 .encx-h{display:grid;gap:12px;margin-bottom:clamp(20px,3vw,34px);padding-top:clamp(20px,2.4vw,30px);border-top:var(--bw) solid var(--line)}
 .encx-h h2{font-size:var(--fs-h2);line-height:.98;margin:0}
 .encx-h p{margin:0;color:var(--ink-2);max-width:58ch;line-height:1.45}
-.encx-page .page-title .tag.draft{margin-top:14px}
+.page-title .tag.draft{margin-top:14px}
 .mixer{--d:clamp(170px,32vw,360px);padding:clamp(18px,3vw,36px);border-radius:var(--r-xl);display:grid;gap:clamp(16px,2.4vw,28px)}
 .mx-stage{position:relative;height:calc(var(--d) + 62px)}
 .mx-disc{--sp0:min(34%,calc(50% - var(--d) / 2 - 2px));--sp1:calc(var(--d) * .3);--sp:calc(var(--sp0) + (var(--sp1) - var(--sp0)) * var(--k,0));position:absolute;top:0;width:var(--d);display:grid;justify-items:center;gap:12px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
@@ -2608,6 +2608,8 @@ function ext(plat,who){return `<a class="ext" href="#" data-ext="${esc(plat)}|${
 
 /* ---------- Cabecera y pie ---------- */
 /* ---------- Cabecera y pie ---------- */
+/* aviso bajo el título de las secciones que todavía no funcionan en el prototipo (mismo estilo que los avisos de borrador) */
+const WIP=`<span class="tag ghost draft">Esta sección aún no está funcionando: es parte del prototipo y lo que envíes no se guarda.</span>`;
 const INFO=[["sobre","Sobre EN EL DECK"],["criterios","Criterios de inclusión"],["faq","Preguntas frecuentes"],["retirar","Editar o retirar tu perfil"],["reportar","Reportar un problema"],["contacto","Contacto"]];
 function chrome(){
   const u=user();
@@ -4294,7 +4296,7 @@ function vInfo(tok){
   <h2>¿Tienes dudas sobre tu perfil?</h2>
   <p>Si no puedes entrar o tu caso es distinto, escribe tu consulta y recibirás la respuesta por correo.</p>
   <form class="f" id="fRet" style="max-width:640px" novalidate><div class="field"><label for="r1">Tu nombre o el de tu perfil</label><input class="in" id="r1" required autocomplete="name"></div><div class="field"><label for="r2">Tu correo</label><input class="in" id="r2" type="email" required autocomplete="email"></div><div class="field"><label for="r3">Tu consulta es sobre</label><select class="in" id="r3"><option>Editar mi perfil</option><option>Retirar información</option><option>Estado de la revisión de mi perfil</option><option>Entrar a mi cuenta o cambiar mi correo</option><option>Una carta, un flyer o un set</option><option>Mis datos personales y mi privacidad</option><option>Material mío publicado sin mi permiso</option><option>Participar en un encuentro presencial</option><option>Otra duda</option></select></div><div class="field"><label for="r4">Tu mensaje</label><textarea class="in" id="r4" required></textarea></div><div><button class="btn btn-solid" type="submit">Enviar consulta</button></div></form>`;
-  app.innerHTML=`<div class="wrap"><div class="page-title"><h1>${title}</h1></div><div class="info"><div class="fcol"><nav class="fpanel" aria-label="El proyecto">${SIDE.map(([k,t],i)=>`<a class="pill${i===INFO.length?" sep":""}" href="#${k}" ${k===tok?'aria-current="page"':""}>${t}</a>`).join("")}</nav></div><section class="panel prose" aria-label="${title}">${body}</section></div></div>`;
+  app.innerHTML=`<div class="wrap"><div class="page-title"><h1>${title}</h1>${["contacto","reportar","retirar"].includes(tok)?WIP:""}</div><div class="info"><div class="fcol"><nav class="fpanel" aria-label="El proyecto">${SIDE.map(([k,t],i)=>`<a class="pill${i===INFO.length?" sep":""}" href="#${k}" ${k===tok?'aria-current="page"':""}>${t}</a>`).join("")}</nav></div><section class="panel prose" aria-label="${title}">${body}</section></div></div>`;
   {const pr=$(".prose"),mk=(t,els)=>{const s=document.createElement("div"),h=document.createElement("h2"),b=document.createElement("div");s.className="psec";b.className="pbody";h.textContent=t;els.forEach(e=>b.appendChild(e));s.append(h,b);return s};
     if(tok==="contacto"){const kids=[...pr.children],so=kids.filter(e=>e.classList.contains("socials")),tx=kids.filter(e=>!e.classList.contains("socials"));pr.append(mk("Escríbenos",tx),...(so.length?[mk("En redes",so)]:[]))}
     else{const out=[];let cur=null;[...pr.children].forEach(k=>{const box=k.classList.contains("aside");if(k.tagName==="H2"){cur=mk(k.textContent,[]);cur.querySelector("h2").replaceWith(k);out.push(cur)}else if(cur&&!box)cur.lastChild.appendChild(k);else{out.push(k);if(box)cur=null}});pr.append(...out)}}
@@ -4390,7 +4392,7 @@ function vCrear(){
    <label class="check"><input type="checkbox" id="c11" required data-nm="la revisión previa"><span>Entiendo que mi perfil pasa por una revisión antes de publicarse, y que puedo pedir que se retire cuando quiera.</span></label>
    <p class="help">El detalle está en «Privacidad y consentimiento», al pie de la página.</p></fieldset>`];
   let canSave=false;try{localStorage.setItem("mdj-t","1");localStorage.removeItem("mdj-t");canSave=true}catch(e){}
-  app.innerHTML=`<div class="wrap"><div class="page-title"><h1>Crear mi perfil</h1><p>Cuenta quién eres. Solo el primer paso y los permisos son obligatorios; el resto lo completas cuando quieras. Una persona del proyecto lo revisa antes de publicarlo.</p><p class="note" style="margin-top:10px;max-width:none">¿Ya enviaste tu perfil? <a href="#entrar" style="text-decoration:underline;font-weight:600">Entra con tu correo</a> para ver su estado o editarlo.</p></div>
+  app.innerHTML=`<div class="wrap"><div class="page-title"><h1>Crear mi perfil</h1>${WIP}<p>Cuenta quién eres. Solo el primer paso y los permisos son obligatorios; el resto lo completas cuando quieras. Una persona del proyecto lo revisa antes de publicarlo.</p><p class="note" style="margin-top:10px;max-width:none">¿Ya enviaste tu perfil? <a href="#entrar" style="text-decoration:underline;font-weight:600">Entra con tu correo</a> para ver su estado o editarlo.</p></div>
   <div class="cols form" style="padding-bottom:70px"><form class="f panel" id="fCrear" novalidate>
    <nav class="fsteps" id="fsteps" aria-label="Pasos del formulario"><ol>${FSTEPS.map((s,i)=>`<li><button class="fstep-b" type="button" data-go="${i}" aria-current="${i?"false":"step"}"><span class="n" aria-hidden="true">${i+1}</span><span class="sr-only">Paso ${i+1}: </span>${s[0]}</button></li>`).join("")}</ol></nav>
    ${steps.map((h,i)=>`<section class="fstep" data-step="${i}" aria-labelledby="fh${i}"${i?" hidden":""}><div class="fhead"><p class="fcount">Paso ${i+1} de ${N}</p><h2 id="fh${i}" tabindex="-1">${FSTEPS[i][1]}</h2><p class="help">${FSTEPS[i][2]}</p></div>${h}</section>`).join("")}
@@ -4451,7 +4453,7 @@ function vSent(u){
 }
 function vEntrar(){
   const u=user();if(u&&u.in){return go("mi-perfil")}
-  app.innerHTML=`<div class="wrap" style="padding-block:clamp(28px,5vw,70px) 80px"><div class="page-title" style="padding-top:0"><h1>Entrar con tu correo</h1><p>Escribe tu correo y te enviamos un enlace para entrar. No hay contraseñas.</p></div>
+  app.innerHTML=`<div class="wrap" style="padding-block:clamp(28px,5vw,70px) 80px"><div class="page-title" style="padding-top:0"><h1>Entrar con tu correo</h1>${WIP}<p>Escribe tu correo y te enviamos un enlace para entrar. No hay contraseñas.</p></div>
   <div class="cols form"><section class="panel"><form class="f" id="fEnt" novalidate><div class="field"><label for="e1">Tu correo</label><input class="in" id="e1" type="email" required autocomplete="email" aria-describedby="e1-h"><p class="help" id="e1-h">Usa el mismo con el que creaste tu perfil.</p></div><div><button class="btn btn-solid" type="submit">Enviarme el enlace</button></div></form><div id="entMsg" aria-live="polite"></div>
   <p class="note" style="margin-top:20px">¿Todavía no tienes perfil? <a href="#crear" style="text-decoration:underline">Crear mi perfil</a></p></section>
   <aside class="aside panel" aria-labelledby="eH"><h2 id="eH" class="h-card">Cómo funciona</h2><ol class="stp2">
